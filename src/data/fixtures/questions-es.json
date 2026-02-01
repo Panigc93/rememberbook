@@ -1,3 +1,303 @@
-{
-  "sections": []
-}
+[
+  {
+    "id": "childhood_1",
+    "section": "childhood",
+    "text": "¿Dónde naciste y cuándo?",
+    "order": 1
+  },
+  {
+    "id": "childhood_2",
+    "section": "childhood",
+    "text": "¿Cuál es tu primer recuerdo de la infancia?",
+    "order": 2
+  },
+  {
+    "id": "childhood_3",
+    "section": "childhood",
+    "text": "¿Cómo era la casa donde creciste?",
+    "order": 3
+  },
+  {
+    "id": "childhood_4",
+    "section": "childhood",
+    "text": "¿Recuerdas alguna tradición familiar de tu infancia?",
+    "order": 4
+  },
+  {
+    "id": "childhood_5",
+    "section": "childhood",
+    "text": "¿Cuál era tu juguete o juego favorito?",
+    "order": 5
+  },
+  {
+    "id": "childhood_6",
+    "section": "childhood",
+    "text": "¿Tienes hermanos? ¿Cómo era tu relación con ellos?",
+    "order": 6
+  },
+  {
+    "id": "childhood_7",
+    "section": "childhood",
+    "text": "¿Cómo era tu relación con tus padres cuando eras niño/a?",
+    "order": 7
+  },
+  {
+    "id": "childhood_8",
+    "section": "childhood",
+    "text": "¿Recuerdas alguna travesura especial que hiciste?",
+    "order": 8
+  },
+  {
+    "id": "childhood_9",
+    "section": "childhood",
+    "text": "¿Cuál era tu comida favorita de niño/a?",
+    "order": 9
+  },
+  {
+    "id": "childhood_10",
+    "section": "childhood",
+    "text": "¿Tenías mascotas? ¿Cuál fue tu favorita?",
+    "order": 10
+  },
+  {
+    "id": "adolescence_1",
+    "section": "adolescence",
+    "text": "¿Cómo era tu escuela secundaria?",
+    "order": 11
+  },
+  {
+    "id": "adolescence_2",
+    "section": "adolescence",
+    "text": "¿Quién fue tu mejor amigo/a en la adolescencia?",
+    "order": 12
+  },
+  {
+    "id": "adolescence_3",
+    "section": "adolescence",
+    "text": "¿Qué música te gustaba escuchar de adolescente?",
+    "order": 13
+  },
+  {
+    "id": "adolescence_4",
+    "section": "adolescence",
+    "text": "¿Participaste en algún deporte o actividad extracurricular?",
+    "order": 14
+  },
+  {
+    "id": "adolescence_5",
+    "section": "adolescence",
+    "text": "¿Cuál fue tu primer trabajo?",
+    "order": 15
+  },
+  {
+    "id": "adolescence_6",
+    "section": "adolescence",
+    "text": "¿Recuerdas tu primer amor? ¿Cómo fue?",
+    "order": 16
+  },
+  {
+    "id": "adolescence_7",
+    "section": "adolescence",
+    "text": "¿Qué querías ser cuando fueras grande?",
+    "order": 17
+  },
+  {
+    "id": "adolescence_8",
+    "section": "adolescence",
+    "text": "¿Cuál fue el momento más difícil de tu adolescencia?",
+    "order": 18
+  },
+  {
+    "id": "adolescence_9",
+    "section": "adolescence",
+    "text": "¿Qué consejo te hubiera gustado recibir en esa época?",
+    "order": 19
+  },
+  {
+    "id": "adolescence_10",
+    "section": "adolescence",
+    "text": "¿Cómo celebraste tu graduación?",
+    "order": 20
+  },
+  {
+    "id": "youth_1",
+    "section": "youth",
+    "text": "¿Fuiste a la universidad? ¿Qué estudiaste?",
+    "order": 21
+  },
+  {
+    "id": "youth_2",
+    "section": "youth",
+    "text": "¿Cuál fue tu primer departamento o casa propia?",
+    "order": 22
+  },
+  {
+    "id": "youth_3",
+    "section": "youth",
+    "text": "¿Cómo conociste a tu pareja/cónyuge?",
+    "order": 23
+  },
+  {
+    "id": "youth_4",
+    "section": "youth",
+    "text": "¿Cuál fue el viaje más memorable que hiciste?",
+    "order": 24
+  },
+  {
+    "id": "youth_5",
+    "section": "youth",
+    "text": "¿Cómo fue tu primer día en tu carrera profesional?",
+    "order": 25
+  },
+  {
+    "id": "youth_6",
+    "section": "youth",
+    "text": "¿Cuál fue el logro del que te sientes más orgulloso/a?",
+    "order": 26
+  },
+  {
+    "id": "youth_7",
+    "section": "youth",
+    "text": "¿Tuviste algún mentor que te haya marcado?",
+    "order": 27
+  },
+  {
+    "id": "youth_8",
+    "section": "youth",
+    "text": "¿Cuál fue el mayor desafío que superaste?",
+    "order": 28
+  },
+  {
+    "id": "youth_9",
+    "section": "youth",
+    "text": "¿Recuerdas alguna decisión difícil que tuviste que tomar?",
+    "order": 29
+  },
+  {
+    "id": "youth_10",
+    "section": "youth",
+    "text": "¿Qué hobbies o pasatiempos desarrollaste?",
+    "order": 30
+  },
+  {
+    "id": "adulthood_1",
+    "section": "adulthood",
+    "text": "¿Cómo fue convertirte en madre/padre?",
+    "order": 31
+  },
+  {
+    "id": "adulthood_2",
+    "section": "adulthood",
+    "text": "¿Cuál es tu recuerdo favorito con tus hijos?",
+    "order": 32
+  },
+  {
+    "id": "adulthood_3",
+    "section": "adulthood",
+    "text": "¿Cómo evolucionó tu carrera profesional?",
+    "order": 33
+  },
+  {
+    "id": "adulthood_4",
+    "section": "adulthood",
+    "text": "¿Cuál fue el momento más feliz de tu vida adulta?",
+    "order": 34
+  },
+  {
+    "id": "adulthood_5",
+    "section": "adulthood",
+    "text": "¿Enfrentaste alguna crisis o pérdida importante? ¿Cómo la superaste?",
+    "order": 35
+  },
+  {
+    "id": "adulthood_6",
+    "section": "adulthood",
+    "text": "¿Qué tradiciones creaste con tu propia familia?",
+    "order": 36
+  },
+  {
+    "id": "adulthood_7",
+    "section": "adulthood",
+    "text": "¿Cuál fue tu mayor contribución a tu comunidad?",
+    "order": 37
+  },
+  {
+    "id": "adulthood_8",
+    "section": "adulthood",
+    "text": "¿Cómo ha cambiado tu perspectiva de la vida con el tiempo?",
+    "order": 38
+  },
+  {
+    "id": "adulthood_9",
+    "section": "adulthood",
+    "text": "¿Qué momento te hizo sentir más orgulloso/a como adulto/a?",
+    "order": 39
+  },
+  {
+    "id": "adulthood_10",
+    "section": "adulthood",
+    "text": "¿Cómo fue tu relación con tus padres en tu vida adulta?",
+    "order": 40
+  },
+  {
+    "id": "reflection_1",
+    "section": "reflection",
+    "text": "¿Cuál consideras que ha sido tu mayor logro en la vida?",
+    "order": 41
+  },
+  {
+    "id": "reflection_2",
+    "section": "reflection",
+    "text": "¿Qué es lo que más valoras de tu vida?",
+    "order": 42
+  },
+  {
+    "id": "reflection_3",
+    "section": "reflection",
+    "text": "Si pudieras cambiar algo de tu pasado, ¿qué sería?",
+    "order": 43
+  },
+  {
+    "id": "reflection_4",
+    "section": "reflection",
+    "text": "¿Cuál es la lección más importante que has aprendido?",
+    "order": 44
+  },
+  {
+    "id": "reflection_5",
+    "section": "reflection",
+    "text": "¿Qué consejo le darías a las nuevas generaciones?",
+    "order": 45
+  },
+  {
+    "id": "reflection_6",
+    "section": "reflection",
+    "text": "¿Cómo quieres ser recordado/a?",
+    "order": 46
+  },
+  {
+    "id": "reflection_7",
+    "section": "reflection",
+    "text": "¿Qué significa la familia para ti?",
+    "order": 47
+  },
+  {
+    "id": "reflection_8",
+    "section": "reflection",
+    "text": "¿Cuál ha sido tu mayor fuente de felicidad?",
+    "order": 48
+  },
+  {
+    "id": "reflection_9",
+    "section": "reflection",
+    "text": "¿Hay algo que aún quieras lograr o experimentar?",
+    "order": 49
+  },
+  {
+    "id": "reflection_10",
+    "section": "reflection",
+    "text": "¿Qué mensaje quieres dejarle al mundo?",
+    "order": 50
+  }
+]
+

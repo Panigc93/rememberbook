@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ThemedView, ThemedText, ThemedButton } from '@presentation/components/themed';
+import { EmptyState, ErrorState } from '@presentation/components/common';
 import { useTheme } from '@infrastructure/theme';
 import { useTranslation } from 'react-i18next';
 import { Question } from '@domain/models/Question';
-import { QuestionType } from '@domain/types/enums';
+import { QuestionService } from '@domain/services/QuestionService';
 
 type Props = NativeStackScreenProps<ProjectsStackParamList, 'QuestionsList'>;
 
@@ -20,6 +21,8 @@ export const QuestionsListScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const [questions, setQuestions] = useState<QuestionWithStatus[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadQuestions();
@@ -27,69 +30,15 @@ export const QuestionsListScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const loadQuestions = async () => {
     try {
-      // TODO: Implement QuestionService
-      // For now, mock data
-      const mockQuestions: QuestionWithStatus[] = [
-        {
-          id: '1',
-          projectId,
-          section,
-          text: '¿Cuál es tu primer recuerdo de infancia?',
-          order: 1,
-          language: 'es',
-          type: QuestionType.NATIVE,
-          createdAt: new Date(),
-          isAnswered: true,
-        },
-        {
-          id: '2',
-          projectId,
-          section,
-          text: '¿Cuál era tu juguete favorito?',
-          order: 2,
-          language: 'es',
-          type: QuestionType.NATIVE,
-          createdAt: new Date(),
-          isAnswered: false,
-        },
-        {
-          id: '3',
-          projectId,
-          section,
-          text: '¿Qué te gustaba hacer en tu tiempo libre?',
-          order: 3,
-          language: 'es',
-          type: QuestionType.NATIVE,
-          createdAt: new Date(),
-          isAnswered: true,
-        },
-        {
-          id: '4',
-          projectId,
-          section,
-          text: '¿Recuerdas alguna travesura especial?',
-          order: 4,
-          language: 'es',
-          type: QuestionType.NATIVE,
-          createdAt: new Date(),
-          isAnswered: false,
-        },
-        {
-          id: '5',
-          projectId,
-          section,
-          text: '¿Cuál era tu comida favorita?',
-          order: 5,
-          language: 'es',
-          type: QuestionType.NATIVE,
-          createdAt: new Date(),
-          isAnswered: false,
-        },
-      ];
-
-      setQuestions(mockQuestions);
+      setError(null);
+      const service = new QuestionService();
+      const questionsWithStatus = await service.getQuestionsBySection(projectId, section);
+      setQuestions(questionsWithStatus);
     } catch (error) {
       console.error('Error loading questions:', error);
+      setError(t('errors.loadingErrorMessage'));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -104,8 +53,12 @@ export const QuestionsListScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   const handleQuestionPress = (question: QuestionWithStatus) => {
-    // TODO: Navigate to answer screen
-    console.log('Navigate to answer for question:', question.id);
+    // Navigate to answer screen
+    navigation.navigate('AnswerDetail', {
+      projectId,
+      questionId: question.id,
+      answerId: question.isAnswered ? question.id : undefined, // TODO: Get actual answerId
+    });
   };
 
   const renderQuestion = ({ item }: { item: QuestionWithStatus }) => {
@@ -153,18 +106,38 @@ export const QuestionsListScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <ThemedText size="xl" style={styles.emptyIcon}>
-        📝
-      </ThemedText>
-      <ThemedText size="lg" weight="bold" style={styles.emptyTitle}>
-        {t('questions.noQuestions')}
-      </ThemedText>
-      <ThemedText variant="secondary" style={styles.emptyText}>
-        {t('questions.addFirstQuestion')}
-      </ThemedText>
-    </View>
+    <EmptyState
+      icon="📝"
+      title={t('questions.noQuestions')}
+      description={t('questions.addFirstQuestion')}
+      actionLabel={t('questions.addCustom')}
+      onAction={handleAddCustomQuestion}
+      secondary
+    />
   );
+
+  if (loading) {
+    return (
+      <ThemedView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <ThemedText style={styles.loadingText}>{t('common.loading')}</ThemedText>
+        </View>
+      </ThemedView>
+    );
+  }
+
+  if (error) {
+    return (
+      <ThemedView style={styles.container}>
+        <ErrorState
+          title={t('errors.loadingError')}
+          message={error}
+          onRetry={loadQuestions}
+        />
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.container}>
@@ -204,6 +177,14 @@ export const QuestionsListScreen: React.FC<Props> = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
   },
   header: {
     padding: 20,
@@ -247,23 +228,6 @@ const styles = StyleSheet.create({
   },
   chevron: {
     marginLeft: 8,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    marginBottom: 8,
-  },
-  emptyText: {
-    textAlign: 'center',
-    paddingHorizontal: 40,
   },
   footer: {
     position: 'absolute',

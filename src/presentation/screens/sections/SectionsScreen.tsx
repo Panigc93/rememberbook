@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ThemedView, ThemedText } from '@presentation/components/themed';
 import { useTheme } from '@infrastructure/theme';
@@ -26,9 +27,15 @@ export const SectionsScreen: React.FC<Props> = ({ route, navigation }) => {
   const [projectName, setProjectName] = useState('');
 
   useEffect(() => {
-    loadSections();
     loadProjectName();
   }, [projectId]);
+
+  // Reload sections when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      loadSections();
+    }, [projectId])
+  );
 
   const loadProjectName = async () => {
     try {
@@ -44,42 +51,33 @@ export const SectionsScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const loadSections = async () => {
     try {
-      // TODO: Implement getSectionProgress in ProjectService
-      // For now, mock data
-      const mockSections: SectionData[] = [
-        {
-          section: Section.CHILDHOOD,
-          totalQuestions: 10,
-          answeredQuestions: 3,
-          percentage: 30,
-        },
-        {
-          section: Section.ADOLESCENCE,
-          totalQuestions: 10,
-          answeredQuestions: 0,
-          percentage: 0,
-        },
-        {
-          section: Section.YOUTH,
-          totalQuestions: 10,
-          answeredQuestions: 5,
-          percentage: 50,
-        },
-        {
-          section: Section.ADULTHOOD,
-          totalQuestions: 10,
-          answeredQuestions: 8,
-          percentage: 80,
-        },
-        {
-          section: Section.REFLECTION,
-          totalQuestions: 10,
-          answeredQuestions: 0,
-          percentage: 0,
-        },
-      ];
+      const projectService = new ProjectService();
+      const stats = await projectService.getSectionProgress(projectId);
       
-      setSections(mockSections);
+      console.log('[SectionsScreen] Section stats:', stats);
+      
+      // Convert stats to SectionData format
+      const sectionsData: SectionData[] = Object.values(Section).map((section) => {
+        const sectionStat = stats.find((s) => s.section === section);
+        const totalQuestions = sectionStat?.totalQuestions || 0;
+        const answeredQuestions = sectionStat?.answeredQuestions || 0;
+        
+        // Handle division by zero
+        let percentage = 0;
+        if (totalQuestions > 0) {
+          percentage = Math.round((answeredQuestions / totalQuestions) * 100);
+        }
+        
+        return {
+          section,
+          totalQuestions,
+          answeredQuestions,
+          percentage,
+        };
+      });
+      
+      console.log('[SectionsScreen] Formatted sections:', sectionsData);
+      setSections(sectionsData);
     } catch (error) {
       console.error('Error loading sections:', error);
     }

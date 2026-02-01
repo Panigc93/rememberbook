@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ThemedView, ThemedText, ThemedButton } from '@presentation/components/themed';
 import { useTheme } from '@infrastructure/theme';
+import { QuestionService } from '@domain/services/QuestionService';
 import { useTranslation } from 'react-i18next';
 
 type Props = NativeStackScreenProps<ProjectsStackParamList, 'CreateQuestion'>;
@@ -28,8 +29,8 @@ export const CreateQuestionScreen: React.FC<Props> = ({ route, navigation }) => 
 
     setLoading(true);
     try {
-      // TODO: Implement QuestionService.createQuestion()
-      console.log('Creating question:', {
+      const questionService = new QuestionService();
+      await questionService.createCustomQuestion({
         projectId,
         section,
         text: questionText.trim(),

@@ -1,2 +1,2 @@
 // Notification management
-export { NotificationManager } from './NotificationManager';
+export { NotificationService, type NotificationSettings } from './NotificationService';

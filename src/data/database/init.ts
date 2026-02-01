@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { CREATE_TABLES, CREATE_INDEXES, DATABASE_NAME, DATABASE_VERSION } from './schema';
+import { migrations } from './migrations';
 
 // Conditional import for SQLite - only import on native platforms
 let SQLite: any = null;
@@ -106,12 +107,32 @@ const runMigrations = async (database: any): Promise<void> => {
     console.log(`Current database version: ${currentVersion}`);
 
     if (currentVersion < DATABASE_VERSION) {
-      // Run migrations here when needed
       console.log(`Migrating database from version ${currentVersion} to ${DATABASE_VERSION}`);
+
+      // Apply pending migrations
+      const pendingMigrations = migrations.filter(
+        (m) => m.version > currentVersion && m.version <= DATABASE_VERSION
+      );
+
+      for (const migration of pendingMigrations) {
+        console.log(`Applying migration: ${migration.name} (v${migration.version})`);
+        await migration.up(database);
+      }
 
       // Update version
       await database.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
       console.log('Database migration completed');
+    }
+
+    // HOTFIX: Ensure title column exists in multimedia table
+    const columnCheck = await database.getFirstAsync(
+      "SELECT COUNT(*) as count FROM pragma_table_info('multimedia') WHERE name='title'"
+    );
+    
+    if (columnCheck && columnCheck.count === 0) {
+      console.log('[HOTFIX] Adding missing title column to multimedia table');
+      await database.execAsync('ALTER TABLE multimedia ADD COLUMN title TEXT;');
+      console.log('[HOTFIX] Title column added successfully');
     }
   } catch (error) {
     console.error('Error running migrations:', error);

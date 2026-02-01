@@ -14,42 +14,55 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const ONBOARDING_KEY = '@onboarding_completed';
 
 export const AppNavigator: React.FC = () => {
+  console.log('[AppNavigator] Component mounting');
   const { theme } = useTheme();
+  console.log('[AppNavigator] Theme loaded:', theme ? 'OK' : 'NULL');
   const [isLoading, setIsLoading] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const [hasLicense, setHasLicense] = useState(false);
 
   useEffect(() => {
+    console.log('[AppNavigator] useEffect - checking app status');
     checkAppStatus();
   }, []);
 
   const checkAppStatus = async () => {
     try {
+      console.log('[AppNavigator] Checking onboarding status...');
       // Check if onboarding was completed
       const onboardingStatus = await AsyncStorage.getItem(ONBOARDING_KEY);
       const completedOnboarding = onboardingStatus === 'true';
+      console.log('[AppNavigator] Onboarding completed:', completedOnboarding);
 
       // Check license status
+      console.log('[AppNavigator] Checking license...');
       const licenseService = new LicenseService();
       const license = await licenseService.checkLicense();
       const hasValidLicense =
         license.status === LicenseStatus.TRIAL || license.status === LicenseStatus.FULL;
+      console.log('[AppNavigator] Has valid license:', hasValidLicense, 'Status:', license.status);
 
       setHasCompletedOnboarding(completedOnboarding);
       setHasLicense(hasValidLicense);
     } catch (error) {
-      console.error('Error checking app status:', error);
+      console.error('[AppNavigator] Error checking app status:', error);
     } finally {
+      console.log('[AppNavigator] Setting isLoading to false');
       setIsLoading(false);
     }
   };
 
+  console.log('[AppNavigator] Render - isLoading:', isLoading, 'onboarding:', hasCompletedOnboarding, 'license:', hasLicense);
+
   if (isLoading) {
+    console.log('[AppNavigator] Still loading, returning null');
     return null; // Or a loading splash screen
   }
 
   const initialRouteName = !hasCompletedOnboarding || !hasLicense ? 'Onboarding' : 'Main';
+  console.log('[AppNavigator] Initial route:', initialRouteName);
 
+  console.log('[AppNavigator] Rendering NavigationContainer...');
   return (
     <NavigationContainer
       theme={{

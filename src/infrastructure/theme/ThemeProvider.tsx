@@ -19,24 +19,29 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
+  console.log('[ThemeProvider] Component mounting');
   const systemColorScheme = useColorScheme();
   const [themeMode, setThemeModeState] = useState<ThemeEnum>(ThemeEnum.SYSTEM);
   const [accentColor, setAccentColorState] = useState<string>(DEFAULT_ACCENT_COLOR);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const settingsRepo = new SettingsRepository();
 
   // Load theme preferences from database
   useEffect(() => {
+    console.log('[ThemeProvider] useEffect - loading theme settings');
     const loadTheme = async () => {
       try {
+        console.log('[ThemeProvider] Getting settings from repository...');
         const settings = await settingsRepo.get();
+        console.log('[ThemeProvider] Settings loaded:', settings);
         setThemeModeState(settings.theme);
         setAccentColorState(settings.accentColor);
       } catch (error) {
-        console.error('Error loading theme settings:', error);
-      } finally {
-        setIsLoading(false);
+        console.error('[ThemeProvider] Error loading theme settings:', error);
+        // Si falla, usar valores por defecto
+        setThemeModeState(ThemeEnum.SYSTEM);
+        setAccentColorState(DEFAULT_ACCENT_COLOR);
       }
     };
 
@@ -53,6 +58,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   const effectiveTheme = getEffectiveTheme();
   const isDark = effectiveTheme === 'dark';
+
+  console.log('[ThemeProvider] Building theme - mode:', themeMode, 'effective:', effectiveTheme, 'isLoading:', isLoading);
 
   // Build theme object
   const theme: AppTheme = {
@@ -92,10 +99,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     isDark,
   };
 
+  console.log('[ThemeProvider] Rendering children - isLoading:', isLoading);
+
   if (isLoading) {
+    console.log('[ThemeProvider] Still loading, returning null');
     return null; // Or a loading splash screen
   }
 
+  console.log('[ThemeProvider] Rendering ThemeContext.Provider with children');
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 

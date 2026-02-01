@@ -1,6 +1,6 @@
 // Database schema definition
 export const DATABASE_NAME = 'tellmystory.db';
-export const DATABASE_VERSION = 1;
+export const DATABASE_VERSION = 2;
 
 // SQL statements for creating tables
 export const CREATE_TABLES = {
@@ -48,6 +48,7 @@ export const CREATE_TABLES = {
       answer_id TEXT NOT NULL,
       type TEXT NOT NULL,
       path TEXT NOT NULL,
+      title TEXT,
       thumbnail_path TEXT,
       duration INTEGER,
       created_at INTEGER NOT NULL,

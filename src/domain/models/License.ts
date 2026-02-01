@@ -33,4 +33,5 @@ export interface LicenseCheckResult {
   status: LicenseStatus;
   daysRemaining?: number;
   expiresAt?: Date;
+  qrCode?: string; // Book QR code if unlocked via book
 }

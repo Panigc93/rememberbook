@@ -23,6 +23,9 @@ export const ProjectsNavigator: React.FC = () => {
     <Stack.Navigator
       screenOptions={{
         headerShown: true,
+        animation: 'slide_from_right',
+        animationDuration: 300,
+        presentation: 'card',
       }}
     >
       <Stack.Screen

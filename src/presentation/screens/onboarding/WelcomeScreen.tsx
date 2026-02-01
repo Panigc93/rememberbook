@@ -2,13 +2,27 @@ import React from 'react';
 import { ThemedView, ThemedText, ThemedButton } from '@presentation/components/themed';
 import { StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { CommonActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { OnboardingStackParamList } from '../../navigation/types';
+import { LicenseService } from '@infrastructure/services/LicenseService';
 
 type NavigationProp = NativeStackNavigationProp<OnboardingStackParamList, 'Welcome'>;
 
 export const WelcomeScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const licenseService = new LicenseService();
+
+  const handleDevMode = async () => {
+    // Para desarrollo: crear licencia de prueba y ir directo a Main
+    await licenseService.startTrial();
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Main' as any }],
+      })
+    );
+  };
 
   return (
     <ThemedView style={styles.container}>
@@ -24,6 +38,17 @@ export const WelcomeScreen: React.FC = () => {
         style={styles.button}
         fullWidth
       />
+      
+      {/* DEV MODE: Botón para saltarse el onboarding */}
+      {__DEV__ && (
+        <ThemedButton
+          title="🚀 Modo Desarrollo (Saltar onboarding)"
+          variant="outline"
+          onPress={handleDevMode}
+          style={[styles.button, styles.devButton]}
+          fullWidth
+        />
+      )}
     </ThemedView>
   );
 };
@@ -44,5 +69,9 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 24,
+  },
+  devButton: {
+    marginTop: 12,
+    opacity: 0.7,
   },
 });

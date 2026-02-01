@@ -29,25 +29,42 @@ export class LicenseService {
    * Validate QR code and unlock full access if valid
    */
   async unlockWithQR(qrCode: string): Promise<{ success: boolean; message: string }> {
-    // Validate QR format
+    // Validate QR format - must start with TELLMYHISTORY
+    if (!qrCode.startsWith('TELLMYHISTORY-')) {
+      return {
+        success: false,
+        message: 'Formato de código QR inválido. Debe comenzar con TELLMYHISTORY-',
+      };
+    }
+
+    // Check if QR is in valid list
     if (!VALID_BOOK_CODES.includes(qrCode)) {
       return {
         success: false,
-        message: 'Código QR inválido. Verifica que estés escaneando el código del libro oficial.',
+        message: 'Código QR no reconocido. Verifica que estés escaneando el código del libro oficial "Cuéntame Tu Historia".',
       };
     }
 
     try {
+      // Check if QR was already used
+      const existingLicense = await this.licenseRepo.findByQRCode(qrCode);
+      if (existingLicense) {
+        return {
+          success: false,
+          message: 'Este código QR ya fue utilizado. Cada código solo puede usarse una vez.',
+        };
+      }
+
       await this.licenseRepo.unlockWithQR(qrCode);
       return {
         success: true,
-        message: '¡Libro desbloqueado! Ahora tienes acceso completo a todas las funciones.',
+        message: '¡Libro desbloqueado! Ahora tienes acceso completo y sin límites a todas las funciones.',
       };
     } catch (error) {
       console.error('Error unlocking with QR:', error);
       return {
         success: false,
-        message: 'Error al desbloquear. Intenta de nuevo.',
+        message: 'Error al desbloquear. Intenta de nuevo o contacta soporte.',
       };
     }
   }

@@ -47,6 +47,12 @@ export type TimelineStackParamList = {
 // Settings Stack Params
 export type SettingsStackParamList = {
   Settings: undefined;
+  NotificationSettings: undefined;
+  LanguageSettings: undefined;
+  ThemeSettings: undefined;
+  LicenseStatus: undefined;
+  Export: undefined;
+  Import: undefined;
 };
 
 // Main Tab Navigator Params

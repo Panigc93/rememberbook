@@ -1,6 +1,14 @@
 import { QuestionRepository } from '@data/repositories';
-import { NATIVE_QUESTIONS } from '../i18n/fixtures/questions';
-import { QuestionType } from '@domain/types/enums';
+import { QuestionType, Section } from '@domain/types/enums';
+import questionsEs from '@data/fixtures/questions-es.json';
+import questionsEn from '@data/fixtures/questions-en.json';
+
+interface NativeQuestionFixture {
+  id: string;
+  section: string;
+  text: string;
+  order: number;
+}
 
 export class SeedService {
   private questionRepo: QuestionRepository;
@@ -15,27 +23,32 @@ export class SeedService {
    */
   async seedNativeQuestions(projectId: string, language: 'es' | 'en'): Promise<void> {
     try {
-      // Check if questions already exist for this project
-      const existing = await this.questionRepo.findByProject(projectId);
-      if (existing.length > 0) {
-        console.log(`Questions already exist for project ${projectId}, skipping seed`);
+      // Check if native questions already exist globally (not per project)
+      const existingNative = await this.questionRepo.findNativeQuestions(language);
+      if (existingNative.length > 0) {
+        console.log(`Native questions already exist for language ${language}, skipping seed`);
         return;
       }
 
+      // Load questions from JSON fixture
+      const questions: NativeQuestionFixture[] = language === 'es' ? questionsEs : questionsEn;
+
       // Prepare questions for bulk insert
-      const questionsToInsert = NATIVE_QUESTIONS.map((nq) => ({
-        projectId,
-        text: nq.text[language],
-        section: nq.section,
-        order: nq.order,
+      // Native questions should NOT have a projectId (they're shared across all projects)
+      const questionsToInsert = questions.map((q) => ({
+        projectId: undefined, // Native questions don't belong to a specific project
+        text: q.text,
+        section: q.section as Section,
+        order: q.order,
         type: QuestionType.NATIVE,
-        nativeId: nq.id,
+        nativeId: q.id,
+        language, // Add language field
       }));
 
       // Bulk insert all questions
       await this.questionRepo.bulkInsertNative(questionsToInsert);
 
-      console.log(`✓ Seeded ${questionsToInsert.length} native questions for project ${projectId}`);
+      console.log(`✓ Seeded ${questionsToInsert.length} native questions for language ${language}`);
     } catch (error) {
       console.error('Error seeding native questions:', error);
       throw error;
@@ -46,14 +59,15 @@ export class SeedService {
    * Get native question text by nativeId and language
    */
   getNativeQuestionText(nativeId: string, language: 'es' | 'en'): string | null {
-    const question = NATIVE_QUESTIONS.find((q) => q.id === nativeId);
-    return question ? question.text[language] : null;
+    const questions: NativeQuestionFixture[] = language === 'es' ? questionsEs : questionsEn;
+    const question = questions.find((q) => q.id === nativeId);
+    return question ? question.text : null;
   }
 
   /**
-   * Get all native questions (useful for reference)
+   * Get all native questions for a language
    */
-  getAllNativeQuestions() {
-    return NATIVE_QUESTIONS;
+  getAllNativeQuestions(language: 'es' | 'en'): NativeQuestionFixture[] {
+    return language === 'es' ? questionsEs : questionsEn;
   }
 }

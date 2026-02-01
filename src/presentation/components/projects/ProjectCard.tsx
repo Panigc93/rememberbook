@@ -1,6 +1,14 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withSpring, 
+  withTiming,
+  Easing 
+} from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { ThemedCard } from '@presentation/components/themed/ThemedCard';
 import { useTheme } from '@infrastructure/theme/ThemeProvider';
 import { Project } from '@domain/models/Project';
@@ -26,6 +34,61 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onDelete,
 }) => {
   const { theme } = useTheme();
+  
+  // Animations
+  const scale = useSharedValue(0.95);
+  const progressWidth = useSharedValue(0);
+
+  useEffect(() => {
+    // Entry animation
+    scale.value = withSpring(1, {
+      damping: 15,
+      stiffness: 150,
+    });
+    
+    // Progress bar animation
+    progressWidth.value = withTiming(progress, {
+      duration: 800,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, []);
+
+  useEffect(() => {
+    // Update progress animation when it changes
+    progressWidth.value = withTiming(progress, {
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [progress]);
+
+  const animatedCardStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const animatedProgressStyle = useAnimatedStyle(() => ({
+    width: `${progressWidth.value}%`,
+  }));
+
+  const handlePress = async () => {
+    if (Platform.OS === 'ios' || Platform.OS === 'android') {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onPress();
+  };
+
+  const handleEdit = async () => {
+    if (Platform.OS === 'ios' || Platform.OS === 'android') {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    onEdit?.();
+  };
+
+  const handleDelete = async () => {
+    if (Platform.OS === 'ios' || Platform.OS === 'android') {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
+    onDelete?.();
+  };
 
   const getProjectTypeIcon = (type: ProjectType): keyof typeof Ionicons.glyphMap => {
     switch (type) {
@@ -52,63 +115,95 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   };
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
-      <ThemedCard style={styles.card}>
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
-              <Ionicons name={getProjectTypeIcon(project.type)} size={24} color={theme.colors.primary} />
+    <Animated.View style={animatedCardStyle}>
+      <TouchableOpacity 
+        onPress={handlePress} 
+        activeOpacity={0.7}
+        accessible={true}
+        accessibilityRole="button"
+        accessibilityLabel={`Project: ${project.name}`}
+        accessibilityHint={`${progress}% complete. Tap to view details`}
+        accessibilityState={{ selected: false }}
+      >
+        <ThemedCard style={styles.card}>
+          <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <View 
+                style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}
+                accessible={false}
+              >
+                <Ionicons name={getProjectTypeIcon(project.type)} size={24} color={theme.colors.primary} />
+              </View>
+              <View style={styles.titleContainer}>
+                <Text style={[styles.title, { color: theme.colors.text }]} numberOfLines={1}>
+                  {project.name}
+                </Text>
+                <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+                  {project.type}
+                </Text>
+              </View>
             </View>
-            <View style={styles.titleContainer}>
-              <Text style={[styles.title, { color: theme.colors.text }]} numberOfLines={1}>
-                {project.name}
-              </Text>
-              <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                {project.type}
-              </Text>
-            </View>
+            {(onEdit || onDelete) && (
+              <View style={styles.actions}>
+                {onEdit && (
+                  <TouchableOpacity 
+                    onPress={handleEdit} 
+                    style={styles.actionButton} 
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    accessible={true}
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit project"
+                    accessibilityHint="Double tap to edit this project"
+                  >
+                    <Ionicons name="pencil" size={20} color={theme.colors.primary} />
+                  </TouchableOpacity>
+                )}
+                {onDelete && (
+                  <TouchableOpacity 
+                    onPress={handleDelete} 
+                    style={styles.actionButton} 
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    accessible={true}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete project"
+                    accessibilityHint="Double tap to delete this project"
+                  >
+                    <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
           </View>
-          {(onEdit || onDelete) && (
-            <View style={styles.actions}>
-              {onEdit && (
-                <TouchableOpacity onPress={onEdit} style={styles.actionButton} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                  <Ionicons name="pencil" size={20} color={theme.colors.primary} />
-                </TouchableOpacity>
-              )}
-              {onDelete && (
-                <TouchableOpacity onPress={onDelete} style={styles.actionButton} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                  <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
-        </View>
 
-        {/* Progress Bar */}
-        <View style={styles.progressSection}>
-          <View style={styles.progressHeader}>
-            <Text style={[styles.progressText, { color: theme.colors.textSecondary }]}>
-              {answeredQuestions} de {totalQuestions} preguntas respondidas
-            </Text>
-            <Text style={[styles.progressPercent, { color: getProgressColor(progress) }]}>
-              {progress}%
-            </Text>
+          {/* Progress Bar */}
+          <View 
+            style={styles.progressSection}
+            accessible={true}
+            accessibilityLabel={`Progress: ${answeredQuestions} of ${totalQuestions} questions answered, ${progress} percent complete`}
+          >
+            <View style={styles.progressHeader}>
+              <Text style={[styles.progressText, { color: theme.colors.textSecondary }]}>
+                {answeredQuestions} de {totalQuestions} preguntas respondidas
+              </Text>
+              <Text style={[styles.progressPercent, { color: getProgressColor(progress) }]}>
+                {progress}%
+              </Text>
+            </View>
+            <View style={[styles.progressBarBackground, { backgroundColor: theme.colors.border }]}>
+              <Animated.View
+                style={[
+                  styles.progressBarFill,
+                  animatedProgressStyle,
+                  {
+                    backgroundColor: getProgressColor(progress),
+                  },
+                ]}
+              />
+            </View>
           </View>
-          <View style={[styles.progressBarBackground, { backgroundColor: theme.colors.border }]}>
-            <View
-              style={[
-                styles.progressBarFill,
-                {
-                  width: `${progress}%`,
-                  backgroundColor: getProgressColor(progress),
-                },
-              ]}
-            />
-          </View>
-        </View>
 
         {/* Footer */}
-        <View style={styles.footer}>
+        <View style={styles.footer} accessible={false}>
           <View style={styles.metaItem}>
             <Ionicons name="calendar-outline" size={14} color={theme.colors.textSecondary} />
             <Text style={[styles.metaText, { color: theme.colors.textSecondary }]}>
@@ -122,8 +217,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </Text>
           </View>
         </View>
-      </ThemedCard>
-    </TouchableOpacity>
+        </ThemedCard>
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 

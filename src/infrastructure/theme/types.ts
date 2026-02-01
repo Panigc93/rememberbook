@@ -1,5 +1,7 @@
 import { Theme as ThemeEnum } from '@domain/types/enums';
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export interface ThemeColors {
   // Background colors
   background: string;
@@ -102,3 +104,5 @@ export interface ThemeContextValue {
   setAccentColor: (color: string) => Promise<void>;
   isDark: boolean;
 }
+
+export { ThemeEnum as ThemeMode };

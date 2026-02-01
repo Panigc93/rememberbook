@@ -307,6 +307,60 @@ export class ProjectService {
   }
 
   /**
+   * Gets statistics by section for a project
+   */
+  async getSectionProgress(projectId: string): Promise<Array<{
+    section: string;
+    totalQuestions: number;
+    answeredQuestions: number;
+  }>> {
+    try {
+      const project = await this.projectRepo.findById(projectId);
+      if (!project) {
+        return [];
+      }
+
+      const stats: Array<{
+        section: string;
+        totalQuestions: number;
+        answeredQuestions: number;
+      }> = [];
+
+      // Get all sections
+      const sections = ['childhood', 'adolescence', 'youth', 'adulthood', 'reflection'];
+      
+      // Get project language for native questions
+      const lang = project.language?.startsWith('es') ? 'es' : 'en';
+      
+      for (const section of sections) {
+        // Get questions for this section (native + custom)
+        const questions = await this.questionRepo.findBySection(section as any, projectId, lang);
+        const totalQuestions = questions.length;
+
+        // Count answered questions in this section
+        let answeredCount = 0;
+        for (const question of questions) {
+          const isAnswered = await this.answerRepo.isQuestionAnswered(question.id);
+          if (isAnswered) {
+            answeredCount++;
+          }
+        }
+
+        stats.push({
+          section,
+          totalQuestions,
+          answeredQuestions: answeredCount,
+        });
+      }
+
+      return stats;
+    } catch (error) {
+      console.error('Error getting section progress:', error);
+      return [];
+    }
+  }
+
+  /**
    * Gets the display name for a project type
    */
   getProjectTypeName(type: ProjectType, language: string = 'es-ES'): string {

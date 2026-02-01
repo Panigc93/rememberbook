@@ -19,13 +19,14 @@ export class MultimediaRepository {
     const now = Date.now();
 
     await this.db.runAsync(
-      `INSERT INTO multimedia (id, answer_id, type, path, thumbnail_path, duration, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO multimedia (id, answer_id, type, path, title, thumbnail_path, duration, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         dto.answerId,
         dto.type,
         dto.path,
+        dto.title || null,
         dto.thumbnailPath || null,
         dto.duration || null,
         now,
@@ -37,6 +38,7 @@ export class MultimediaRepository {
       answerId: dto.answerId,
       type: dto.type,
       path: dto.path,
+      title: dto.title,
       thumbnailPath: dto.thumbnailPath,
       duration: dto.duration,
       createdAt: new Date(now),
@@ -141,6 +143,7 @@ export class MultimediaRepository {
       answerId: row.answer_id,
       type: row.type as MediaType,
       path: row.path,
+      title: row.title,
       thumbnailPath: row.thumbnail_path,
       duration: row.duration,
       createdAt: new Date(row.created_at),

@@ -2,15 +2,16 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, FlatList, Alert, RefreshControl, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { ThemedView } from '@presentation/components/themed/ThemedView';
 import { ThemedText } from '@presentation/components/themed/ThemedText';
 import { ThemedButton } from '@presentation/components/themed/ThemedButton';
+import { EmptyState, ErrorState } from '@presentation/components/common';
 import { ProjectCard } from '@presentation/components/projects/ProjectCard';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ProjectService } from '@domain/services/ProjectService';
 import { Project } from '@domain/models/Project';
 import { useTheme } from '@infrastructure/theme/ThemeProvider';
+import { useTranslation } from 'react-i18next';
 
 type Props = NativeStackScreenProps<ProjectsStackParamList, 'ProjectsList'>;
 
@@ -22,9 +23,11 @@ interface ProjectWithStats extends Project {
 
 export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
   const { theme } = useTheme();
+  const { t } = useTranslation();
   const [projects, setProjects] = useState<ProjectWithStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const projectService = new ProjectService();
 
   const loadProjects = async (showLoader: boolean = true) => {
@@ -32,6 +35,7 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
       if (showLoader) {
         setLoading(true);
       }
+      setError(null);
 
       // For MVP, we'll use userId = '1' (no auth yet)
       const userId = '1';
@@ -51,7 +55,7 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
       setProjects(projectsWithStats);
     } catch (error) {
       console.error('Error loading projects:', error);
-      Alert.alert('Error', 'No se pudieron cargar los proyectos');
+      setError(t('errors.loadingErrorMessage'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -120,23 +124,13 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const renderEmptyState = () => (
-    <View style={styles.emptyContainer}>
-      <View style={[styles.emptyIconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
-        <Ionicons name="folder-open-outline" size={64} color={theme.colors.primary} />
-      </View>
-      <ThemedText size="xl" style={styles.emptyTitle}>
-        No hay proyectos
-      </ThemedText>
-      <ThemedText style={styles.emptyText}>
-        Crea tu primer proyecto para comenzar a responder preguntas y construir tu historia
-      </ThemedText>
-      <ThemedButton
-        title="Crear primer proyecto"
-        onPress={handleCreateProject}
-        variant="primary"
-        style={styles.emptyButton}
-      />
-    </View>
+    <EmptyState
+      icon="📁"
+      title={t('projects.noProjects')}
+      description={t('projects.createFirst')}
+      actionLabel={t('projects.createNew')}
+      onAction={handleCreateProject}
+    />
   );
 
   if (loading) {
@@ -144,8 +138,20 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
       <ThemedView style={styles.container}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
-          <ThemedText style={styles.loadingText}>Cargando proyectos...</ThemedText>
+          <ThemedText style={styles.loadingText}>{t('common.loading')}</ThemedText>
         </View>
+      </ThemedView>
+    );
+  }
+
+  if (error) {
+    return (
+      <ThemedView style={styles.container}>
+        <ErrorState
+          title={t('errors.loadingError')}
+          message={error}
+          onRetry={() => loadProjects()}
+        />
       </ThemedView>
     );
   }
@@ -178,17 +184,17 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
             tintColor={theme.colors.primary}
           />
         }
+        ListFooterComponent={() => (
+          <View style={[styles.footer, { borderTopColor: theme.colors.border }]}>
+            <ThemedButton
+              title={t('projects.createNew')}
+              onPress={handleCreateProject}
+              variant="primary"
+              style={styles.createButton}
+            />
+          </View>
+        )}
       />
-      {projects.length > 0 && (
-        <View style={styles.footer}>
-          <ThemedButton
-            title="Crear nuevo proyecto"
-            onPress={handleCreateProject}
-            variant="primary"
-            style={styles.createButton}
-          />
-        </View>
-      )}
     </ThemedView>
   );
 };
@@ -210,35 +216,10 @@ const styles = StyleSheet.create({
   },
   emptyListContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  emptyIconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  emptyTitle: {
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  emptyText: {
-    textAlign: 'center',
-    marginBottom: 32,
-  },
-  emptyButton: {
-    minWidth: 200,
   },
   footer: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.1)',
   },
   createButton: {
     width: '100%',

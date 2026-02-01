@@ -18,17 +18,27 @@ export type Migration = {
  * Add new migrations here as the schema evolves
  */
 export const migrations: Migration[] = [
-  // Example migration structure
-  // {
-  //   version: 2,
-  //   name: 'add_user_avatar',
-  //   up: async (db: SQLite.SQLiteDatabase) => {
-  //     await db.execAsync('ALTER TABLE users ADD COLUMN avatar TEXT;');
-  //   },
-  //   down: async (db: SQLite.SQLiteDatabase) => {
-  //     // SQLite doesn't support DROP COLUMN, so we'd need to recreate the table
-  //   },
-  // },
+  {
+    version: 2,
+    name: 'add_multimedia_title',
+    up: async (db: any) => {
+      // Check if column already exists
+      const result = await db.getFirstAsync(
+        "SELECT COUNT(*) as count FROM pragma_table_info('multimedia') WHERE name='title'"
+      );
+      
+      if (result && result.count === 0) {
+        await db.execAsync('ALTER TABLE multimedia ADD COLUMN title TEXT;');
+        console.log('[Migration] Added title column to multimedia table');
+      } else {
+        console.log('[Migration] Title column already exists in multimedia table');
+      }
+    },
+    down: async (db: any) => {
+      // SQLite doesn't support DROP COLUMN easily
+      // Would need to recreate table without the column
+    },
+  },
 ];
 
 /**

@@ -1,13 +1,24 @@
 import { SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 import uuid from 'react-native-uuid';
 import { getDatabase } from '../database/init';
 import { Project, CreateProjectDto, UpdateProjectDto } from '@domain/models/Project';
 
+// Mock data for web platform
+let webMockProjects: Project[] = [];
+
 export class ProjectRepository {
-  private db: SQLiteDatabase;
+  private db: SQLiteDatabase | null;
 
   constructor() {
     this.db = getDatabase();
+  }
+
+  /**
+   * Check if platform supports database
+   */
+  private isPlatformSupported(): boolean {
+    return Platform.OS !== 'web' && this.db !== null;
   }
 
   /**
@@ -17,13 +28,7 @@ export class ProjectRepository {
     const id = uuid.v4() as string;
     const now = Date.now();
 
-    await this.db.runAsync(
-      `INSERT INTO projects (id, name, type, language, user_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [id, dto.name, dto.type, dto.language, dto.userId || null, now, now]
-    );
-
-    return {
+    const project: Project = {
       id,
       name: dto.name,
       type: dto.type,
@@ -32,13 +37,32 @@ export class ProjectRepository {
       createdAt: new Date(now),
       updatedAt: new Date(now),
     };
+
+    if (!this.isPlatformSupported()) {
+      // Web fallback: store in memory
+      webMockProjects.push(project);
+      console.warn('Web platform: Using in-memory project storage');
+      return project;
+    }
+
+    await this.db!.runAsync(
+      `INSERT INTO projects (id, name, type, language, user_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, dto.name, dto.type, dto.language, dto.userId || null, now, now]
+    );
+
+    return project;
   }
 
   /**
    * Find project by ID
    */
   async findById(id: string): Promise<Project | null> {
-    const row = await this.db.getFirstAsync<any>(
+    if (!this.isPlatformSupported()) {
+      return webMockProjects.find(p => p.id === id) || null;
+    }
+
+    const row = await this.db!.getFirstAsync<any>(
       'SELECT * FROM projects WHERE id = ?',
       [id]
     );
@@ -50,11 +74,15 @@ export class ProjectRepository {
    * Find all projects
    */
   async findAll(userId?: string): Promise<Project[]> {
+    if (!this.isPlatformSupported()) {
+      return [...webMockProjects].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+
     const query = userId
       ? 'SELECT * FROM projects WHERE user_id = ? OR user_id IS NULL ORDER BY created_at DESC'
       : 'SELECT * FROM projects ORDER BY created_at DESC';
 
-    const rows = await this.db.getAllAsync<any>(query, userId ? [userId] : []);
+    const rows = await this.db!.getAllAsync<any>(query, userId ? [userId] : []);
 
     return rows.map(this.mapRowToProject);
   }
@@ -65,6 +93,22 @@ export class ProjectRepository {
   async update(id: string, dto: UpdateProjectDto): Promise<Project | null> {
     const existing = await this.findById(id);
     if (!existing) return null;
+
+    if (!this.isPlatformSupported()) {
+      // Web fallback: update in memory
+      const index = webMockProjects.findIndex(p => p.id === id);
+      if (index !== -1) {
+        webMockProjects[index] = {
+          ...webMockProjects[index],
+          ...(dto.name && { name: dto.name }),
+          ...(dto.type && { type: dto.type }),
+          ...(dto.language && { language: dto.language }),
+          updatedAt: new Date(),
+        };
+        return webMockProjects[index];
+      }
+      return null;
+    }
 
     const updates: string[] = [];
     const values: any[] = [];
@@ -88,7 +132,7 @@ export class ProjectRepository {
     values.push(Date.now());
     values.push(id);
 
-    await this.db.runAsync(
+    await this.db!.runAsync(
       `UPDATE projects SET ${updates.join(', ')} WHERE id = ?`,
       values
     );
@@ -100,7 +144,14 @@ export class ProjectRepository {
    * Delete project
    */
   async delete(id: string): Promise<boolean> {
-    const result = await this.db.runAsync('DELETE FROM projects WHERE id = ?', [id]);
+    if (!this.isPlatformSupported()) {
+      // Web fallback: remove from memory
+      const initialLength = webMockProjects.length;
+      webMockProjects = webMockProjects.filter(p => p.id !== id);
+      return webMockProjects.length < initialLength;
+    }
+
+    const result = await this.db!.runAsync('DELETE FROM projects WHERE id = ?', [id]);
     return result.changes > 0;
   }
 
@@ -108,11 +159,15 @@ export class ProjectRepository {
    * Count projects
    */
   async count(userId?: string): Promise<number> {
+    if (!this.isPlatformSupported()) {
+      return webMockProjects.length;
+    }
+
     const query = userId
       ? 'SELECT COUNT(*) as count FROM projects WHERE user_id = ? OR user_id IS NULL'
       : 'SELECT COUNT(*) as count FROM projects';
 
-    const result = await this.db.getFirstAsync<{ count: number }>(
+    const result = await this.db!.getFirstAsync<{ count: number }>(
       query,
       userId ? [userId] : []
     );

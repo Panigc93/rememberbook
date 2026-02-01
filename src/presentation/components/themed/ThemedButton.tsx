@@ -3,7 +3,9 @@ import {
   TouchableOpacity,
   TouchableOpacityProps,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useTheme } from '@infrastructure/theme';
 import { ThemedText } from './ThemedText';
 
@@ -82,14 +84,32 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
     }
   };
 
+  const handlePress = async (event: any) => {
+    // Haptic feedback on press
+    if (Platform.OS === 'ios' || Platform.OS === 'android') {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    props.onPress?.(event);
+  };
+
   return (
     <TouchableOpacity
       style={[getButtonStyles(), style]}
       disabled={disabled || loading}
+      activeOpacity={0.7}
+      accessible={true}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: disabled || loading }}
+      accessibilityHint={disabled ? undefined : `Tap to ${title.toLowerCase()}`}
       {...props}
+      onPress={handlePress}
     >
       {loading ? (
-        <ActivityIndicator color={getTextColor()} />
+        <ActivityIndicator 
+          color={getTextColor()} 
+          accessibilityLabel="Loading"
+        />
       ) : (
         <ThemedText
           style={{ color: getTextColor() }}

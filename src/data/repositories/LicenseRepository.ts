@@ -1,4 +1,5 @@
 import { SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 import uuid from 'react-native-uuid';
 import { getDatabase } from '../database/init';
 import {
@@ -10,20 +11,44 @@ import {
 import { LicenseStatus } from '@domain/types/enums';
 
 export class LicenseRepository {
-  private db: SQLiteDatabase;
+  private db: SQLiteDatabase | null;
 
   constructor() {
     this.db = getDatabase();
   }
 
   /**
+   * Check if platform supports database
+   */
+  private isPlatformSupported(): boolean {
+    return Platform.OS !== 'web' && this.db !== null;
+  }
+
+  /**
    * Create a new license
    */
   async create(dto: CreateLicenseDto): Promise<License> {
+    if (!this.isPlatformSupported()) {
+      // Web fallback: return mock license
+      const mockLicense: License = {
+        id: uuid.v4() as string,
+        userId: dto.userId,
+        status: dto.status,
+        trialStartDate: dto.trialStartDate,
+        trialEndDate: dto.trialEndDate,
+        purchaseDate: dto.purchaseDate,
+        bookQRCode: dto.bookQRCode,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      console.warn('Web platform: Using mock license data');
+      return mockLicense;
+    }
+
     const id = uuid.v4() as string;
     const now = Date.now();
 
-    await this.db.runAsync(
+    await this.db!.runAsync(
       `INSERT INTO licenses (id, user_id, status, trial_start_date, trial_end_date, purchase_date, book_qr_code, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
@@ -56,7 +81,11 @@ export class LicenseRepository {
    * Find license by ID
    */
   async findById(id: string): Promise<License | null> {
-    const row = await this.db.getFirstAsync<any>('SELECT * FROM licenses WHERE id = ?', [
+    if (!this.isPlatformSupported()) {
+      return null;
+    }
+
+    const row = await this.db!.getFirstAsync<any>('SELECT * FROM licenses WHERE id = ?', [
       id,
     ]);
 
@@ -67,7 +96,23 @@ export class LicenseRepository {
    * Find current license (assuming single license for now)
    */
   async findCurrent(): Promise<License | null> {
-    const row = await this.db.getFirstAsync<any>(
+    if (!this.isPlatformSupported()) {
+      // Web fallback: return mock trial license
+      const now = new Date();
+      const trialEnd = new Date();
+      trialEnd.setDate(trialEnd.getDate() + 7);
+      
+      return {
+        id: 'web-mock-license',
+        status: LicenseStatus.TRIAL,
+        trialStartDate: now,
+        trialEndDate: trialEnd,
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
+
+    const row = await this.db!.getFirstAsync<any>(
       'SELECT * FROM licenses ORDER BY created_at DESC LIMIT 1'
     );
 
@@ -78,9 +123,29 @@ export class LicenseRepository {
    * Find license by user
    */
   async findByUser(userId: string): Promise<License | null> {
-    const row = await this.db.getFirstAsync<any>(
+    if (!this.isPlatformSupported()) {
+      return null;
+    }
+
+    const row = await this.db!.getFirstAsync<any>(
       'SELECT * FROM licenses WHERE user_id = ? ORDER BY created_at DESC LIMIT 1',
       [userId]
+    );
+
+    return row ? this.mapRowToLicense(row) : null;
+  }
+
+  /**
+   * Find license by QR code
+   */
+  async findByQRCode(qrCode: string): Promise<License | null> {
+    if (!this.isPlatformSupported()) {
+      return null;
+    }
+
+    const row = await this.db!.getFirstAsync<any>(
+      'SELECT * FROM licenses WHERE book_qr_code = ? LIMIT 1',
+      [qrCode]
     );
 
     return row ? this.mapRowToLicense(row) : null;
@@ -90,6 +155,10 @@ export class LicenseRepository {
    * Update license
    */
   async update(id: string, dto: UpdateLicenseDto): Promise<License | null> {
+    if (!this.isPlatformSupported()) {
+      return null;
+    }
+
     const existing = await this.findById(id);
     if (!existing) return null;
 
@@ -119,7 +188,7 @@ export class LicenseRepository {
     values.push(Date.now());
     values.push(id);
 
-    await this.db.runAsync(
+    await this.db!.runAsync(
       `UPDATE licenses SET ${updates.join(', ')} WHERE id = ?`,
       values
     );
@@ -131,6 +200,20 @@ export class LicenseRepository {
    * Check license status and validity
    */
   async checkLicense(): Promise<LicenseCheckResult> {
+    if (!this.isPlatformSupported()) {
+      // Web fallback: always return valid trial
+      const now = new Date();
+      const trialEnd = new Date();
+      trialEnd.setDate(trialEnd.getDate() + 7);
+      
+      return {
+        isValid: true,
+        status: LicenseStatus.TRIAL,
+        daysRemaining: 7,
+        expiresAt: trialEnd,
+      };
+    }
+
     const license = await this.findCurrent();
 
     if (!license) {
@@ -148,6 +231,7 @@ export class LicenseRepository {
       return {
         isValid: true,
         status: LicenseStatus.FULL,
+        qrCode: license.bookQRCode,
       };
     }
 
@@ -163,6 +247,7 @@ export class LicenseRepository {
           status: LicenseStatus.TRIAL,
           daysRemaining,
           expiresAt: license.trialEndDate,
+          qrCode: license.bookQRCode,
         };
       } else {
         // Trial expired, update status

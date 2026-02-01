@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ThemedView, ThemedText, ThemedButton } from '@presentation/components/themed';
-import { StyleSheet, Alert, Linking } from 'react-native';
-import { BarCodeScanner } from 'expo-barcode-scanner';
+import { StyleSheet, Alert, Linking, Platform } from 'react-native';
+// import { BarCodeScanner } from 'expo-barcode-scanner';
 import { LicenseService } from '@infrastructure/services/LicenseService';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,16 +11,18 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const QRScannerScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [hasPermission, setHasPermission] = useState<boolean | null>(false);
   const [scanned, setScanned] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const licenseService = new LicenseService();
 
   useEffect(() => {
-    (async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync();
-      setHasPermission(status === 'granted');
-    })();
+    // BarCodeScanner temporalmente deshabilitado para Expo Go SDK 54
+    setHasPermission(false);
+    // (async () => {
+    //   const { status } = await BarCodeScanner.requestPermissionsAsync();
+    //   setHasPermission(status === 'granted');
+    // })();
   }, []);
 
   const handleBarCodeScanned = async ({ data }: { data: string }) => {
@@ -123,7 +125,19 @@ export const QRScannerScreen: React.FC = () => {
       </ThemedView>
 
       <ThemedView style={styles.scannerContainer}>
-        <BarCodeScanner
+        {/* BarCodeScanner temporalmente deshabilitado */}
+        <ThemedView style={styles.placeholderScanner}>
+          <ThemedText size="lg" weight="bold">
+            📷
+          </ThemedText>
+          <ThemedText variant="secondary" style={styles.placeholderText}>
+            Cámara QR no disponible en Expo Go SDK 54
+          </ThemedText>
+          <ThemedText variant="secondary" style={styles.placeholderText}>
+            Usa el botón de abajo para iniciar prueba
+          </ThemedText>
+        </ThemedView>
+        {/* <BarCodeScanner
           onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
           style={StyleSheet.absoluteFillObject}
         />
@@ -133,7 +147,7 @@ export const QRScannerScreen: React.FC = () => {
               Procesando...
             </ThemedText>
           </ThemedView>
-        )}
+        )} */}
       </ThemedView>
 
       <ThemedView style={styles.footer}>
@@ -169,6 +183,17 @@ const styles = StyleSheet.create({
     margin: 24,
     borderRadius: 16,
     overflow: 'hidden',
+  },
+  placeholderScanner: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
+    gap: 16,
+  },
+  placeholderText: {
+    textAlign: 'center',
+    paddingHorizontal: 20,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
