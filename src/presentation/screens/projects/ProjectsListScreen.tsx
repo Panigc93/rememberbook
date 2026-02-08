@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, FlatList, Alert, RefreshControl, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ThemedView } from '@presentation/components/themed/ThemedView';
 import { ThemedText } from '@presentation/components/themed/ThemedText';
 import { ThemedButton } from '@presentation/components/themed/ThemedButton';
@@ -10,7 +11,7 @@ import { ProjectCard } from '@presentation/components/projects/ProjectCard';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ProjectService } from '@domain/services/ProjectService';
 import { Project } from '@domain/models/Project';
-import { useTheme } from '@infrastructure/theme/ThemeProvider';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 import { useTranslation } from 'react-i18next';
 
 type Props = NativeStackScreenProps<ProjectsStackParamList, 'ProjectsList'>;
@@ -125,7 +126,7 @@ export const ProjectsListScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderEmptyState = () => (
     <EmptyState
-      icon="📁"
+      icon={THEME_ICONS.projects}
       title={t('projects.noProjects')}
       description={t('projects.createFirst')}
       actionLabel={t('projects.createNew')}

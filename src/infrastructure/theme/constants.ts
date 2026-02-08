@@ -10,10 +10,10 @@ export const SPACING: ThemeSpacing = {
   xxl: 48,
 };
 
-// Typography scale
+// Typography scale (Modern sans-serif)
 export const TYPOGRAPHY: ThemeTypography = {
-  fontFamily: 'System',
-  fontFamilyBold: 'System',
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamilyBold: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
 
   fontSize: {
     xs: 12,
@@ -43,30 +43,32 @@ export const TYPOGRAPHY: ThemeTypography = {
   },
 };
 
-// Border radius scale
+// Border radius scale (More rounded for modern design)
 export const BORDER_RADIUS: ThemeBorderRadius = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 20,
+  xl: 28,
   full: 9999,
 };
 
 // Predefined accent colors
 export const ACCENT_COLORS = {
+  orange: '#FF6B35', // Primary orange for the new theme
+  orangeLight: '#FF8C42',
+  orangeDark: '#E85A28',
   blue: '#007AFF',
   purple: '#AF52DE',
   pink: '#FF2D55',
   red: '#FF3B30',
-  orange: '#FF9500',
   yellow: '#FFCC00',
   green: '#34C759',
   teal: '#5AC8FA',
   indigo: '#5856D6',
 };
 
-export const DEFAULT_ACCENT_COLOR = ACCENT_COLORS.blue;
+export const DEFAULT_ACCENT_COLOR = ACCENT_COLORS.orange;
 
 // Helper to generate accent color variants
 export const getAccentColorVariants = (baseColor: string) => {
@@ -78,60 +80,60 @@ export const getAccentColorVariants = (baseColor: string) => {
   };
 };
 
-// Light theme colors
+// Light theme colors (Dark brown base with orange cards)
 export const LIGHT_COLORS = (accentColor: string): ThemeColors => ({
-  background: '#FFFFFF',
-  backgroundSecondary: '#F2F2F7',
-  surface: '#FFFFFF',
-  surfaceSecondary: '#F9F9F9',
+  background: '#0D0505', // Very dark brown background (less red)
+  backgroundSecondary: '#1A0F0F', // Slightly lighter brown
+  surface: '#FF6B35', // Orange surfaces
+  surfaceSecondary: '#FF8C42', // Light orange
 
-  text: '#000000',
-  textSecondary: '#3C3C43',
-  textTertiary: '#8E8E93',
-  textInverse: '#FFFFFF',
+  text: '#FFFFFF', // White text on dark background
+  textSecondary: '#E8DED2', // Warm light beige
+  textTertiary: '#B89B8A', // Medium beige
+  textInverse: '#0D0505', // Dark brown on light backgrounds
 
-  border: '#C6C6C8',
-  borderLight: '#E5E5EA',
+  border: '#FFFFFF', // White borders for contrast
+  borderLight: 'rgba(255, 255, 255, 0.5)', // Semi-transparent white
 
   success: '#34C759',
   warning: '#FF9500',
   error: '#FF3B30',
-  info: '#007AFF',
+  info: '#FF6B35',
 
   ...getAccentColorVariants(accentColor),
 
-  card: '#FFFFFF',
-  shadow: '#00000029',
-  overlay: '#00000080',
-  disabled: '#D1D1D6',
-  placeholder: '#C7C7CC',
+  card: '#FF6B35', // Orange cards
+  shadow: '#0D050580',
+  overlay: '#0D0505CC',
+  disabled: '#4A3030',
+  placeholder: '#B89B8A',
 });
 
-// Dark theme colors
+// Dark theme colors (Deep brown base with orange accents)
 export const DARK_COLORS = (accentColor: string): ThemeColors => ({
-  background: '#000000',
-  backgroundSecondary: '#1C1C1E',
-  surface: '#1C1C1E',
-  surfaceSecondary: '#2C2C2E',
+  background: '#0D0505', // Very dark brown (less red)
+  backgroundSecondary: '#1A0F0F',
+  surface: '#FF6B35', // Orange surfaces like light theme
+  surfaceSecondary: '#FF8C42',
 
   text: '#FFFFFF',
-  textSecondary: '#EBEBF5',
-  textTertiary: '#8E8E93',
-  textInverse: '#000000',
+  textSecondary: '#E8DED2',
+  textTertiary: '#B89B8A',
+  textInverse: '#0D0505',
 
-  border: '#38383A',
-  borderLight: '#48484A',
+  border: '#FFFFFF',
+  borderLight: 'rgba(255, 255, 255, 0.5)',
 
-  success: '#32D74B',
-  warning: '#FF9F0A',
-  error: '#FF453A',
-  info: '#0A84FF',
+  success: '#34C759',
+  warning: '#FF9500',
+  error: '#FF3B30',
+  info: '#FF6B35',
 
   ...getAccentColorVariants(accentColor),
 
-  card: '#1C1C1E',
-  shadow: '#FFFFFF29',
-  overlay: '#FFFFFF40',
-  disabled: '#48484A',
-  placeholder: '#48484A',
+  card: '#3D1515',
+  shadow: '#00000066',
+  overlay: '#000000CC',
+  disabled: '#5D3030',
+  placeholder: '#6D4040',
 });

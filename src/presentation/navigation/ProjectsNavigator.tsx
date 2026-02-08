@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useTheme } from '@infrastructure/theme';
 import { ProjectsStackParamList } from './types';
 import {
   ProjectsListScreen,
@@ -19,6 +20,8 @@ import {
 const Stack = createNativeStackNavigator<ProjectsStackParamList>();
 
 export const ProjectsNavigator: React.FC = () => {
+  const { theme } = useTheme();
+  
   return (
     <Stack.Navigator
       screenOptions={{
@@ -26,6 +29,13 @@ export const ProjectsNavigator: React.FC = () => {
         animation: 'slide_from_right',
         animationDuration: 300,
         presentation: 'card',
+        headerStyle: {
+          backgroundColor: theme.colors.background,
+        },
+        headerTintColor: theme.colors.text,
+        headerTitleStyle: {
+          color: theme.colors.text,
+        },
       }}
     >
       <Stack.Screen

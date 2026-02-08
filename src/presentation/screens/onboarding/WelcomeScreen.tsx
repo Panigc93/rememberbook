@@ -42,7 +42,7 @@ export const WelcomeScreen: React.FC = () => {
       {/* DEV MODE: Botón para saltarse el onboarding */}
       {__DEV__ && (
         <ThemedButton
-          title="🚀 Modo Desarrollo (Saltar onboarding)"
+          title="Modo Desarrollo (Saltar onboarding)"
           variant="outline"
           onPress={handleDevMode}
           style={[styles.button, styles.devButton]}

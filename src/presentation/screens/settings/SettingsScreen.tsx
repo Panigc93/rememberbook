@@ -3,8 +3,9 @@ import { ThemedView, ThemedText } from '@presentation/components/themed';
 import { StyleSheet, ScrollView, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SettingsStackParamList } from '@presentation/navigation/types';
-import { useTheme } from '@infrastructure/theme';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 import { useTranslation } from 'react-i18next';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Settings'>;
 
@@ -17,35 +18,35 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
       id: 'license',
       title: t('settings.license'),
       subtitle: t('settings.licenseSubtitle'),
-      icon: '🔑',
+      icon: THEME_ICONS.license,
       onPress: () => navigation.navigate('LicenseStatus'),
     },
     {
       id: 'notifications',
       title: t('settings.notifications'),
       subtitle: t('settings.notificationsSubtitle'),
-      icon: '🔔',
+      icon: THEME_ICONS.notifications,
       onPress: () => navigation.navigate('NotificationSettings'),
     },
     {
       id: 'language',
       title: t('settings.language'),
       subtitle: t('settings.languageSubtitle'),
-      icon: '🌐',
+      icon: THEME_ICONS.language,
       onPress: () => navigation.navigate('LanguageSettings'),
     },
     {
       id: 'theme',
       title: t('settings.theme'),
       subtitle: t('settings.themeSubtitle'),
-      icon: '🎨',
+      icon: THEME_ICONS.theme,
       onPress: () => navigation.navigate('ThemeSettings'),
     },
     {
       id: 'export',
       title: t('export.title'),
       subtitle: t('settings.exportImportSubtitle'),
-      icon: '📤',
+      icon: THEME_ICONS.export,
       onPress: () => navigation.navigate('Export'),
     },
   ];
@@ -60,26 +61,33 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
               styles.option,
               {
                 backgroundColor: theme.colors.card,
-                borderBottomWidth: index < settingsOptions.length - 1 ? 1 : 0,
-                borderBottomColor: theme.colors.border,
+                marginBottom: 12,
               },
             ]}
             onPress={option.onPress}
           >
             <View style={styles.optionLeft}>
-              <ThemedText size="xxl" style={styles.icon}>
-                {option.icon}
-              </ThemedText>
+              <View style={[styles.iconContainer, { backgroundColor: 'rgba(13, 5, 5, 0.5)' }]}>
+                <MaterialCommunityIcons
+                  name={option.icon}
+                  size={24}
+                  color="#FFFFFF"
+                />
+              </View>
               <View style={styles.optionText}>
-                <ThemedText size="md" weight="semibold">
+                <ThemedText size="md" weight="semibold" style={{ color: '#FFFFFF' }}>
                   {option.title}
                 </ThemedText>
-                <ThemedText size="sm" variant="secondary" style={styles.subtitle}>
+                <ThemedText size="sm" variant="secondary" style={[styles.subtitle, { color: 'rgba(255, 255, 255, 0.8)' }]}>
                   {option.subtitle}
                 </ThemedText>
               </View>
             </View>
-            <ThemedText variant="secondary">›</ThemedText>
+            <MaterialCommunityIcons
+              name="chevron-right"
+              size={24}
+              color="rgba(255, 255, 255, 0.6)"
+            />
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -99,14 +107,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 20,
   },
   optionLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
   },
-  icon: {
+  iconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 16,
   },
   optionText: {

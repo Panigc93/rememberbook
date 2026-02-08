@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ThemedText, ThemedButton } from '@presentation/components/themed';
 import { useTheme } from '@infrastructure/theme';
 
@@ -13,7 +14,7 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  icon = '📭',
+  icon = 'inbox-outline',
   title,
   description,
   actionLabel,
@@ -27,17 +28,19 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       <View
         style={[
           styles.iconContainer,
-          { backgroundColor: theme.colors.primary + '15' },
+          { backgroundColor: 'rgba(13, 5, 5, 0.5)' },
         ]}
       >
-        <ThemedText size="xxl" style={styles.icon}>
-          {icon}
-        </ThemedText>
+        <MaterialCommunityIcons
+          name={icon as any}
+          size={64}
+          color="#FFFFFF"
+        />
       </View>
-      <ThemedText size="xl" weight="bold" style={styles.title}>
+      <ThemedText size="xl" weight="bold" style={[styles.title, { color: '#FFFFFF' }]}>
         {title}
       </ThemedText>
-      <ThemedText variant="secondary" style={styles.description}>
+      <ThemedText variant="secondary" style={[styles.description, { color: 'rgba(255, 255, 255, 0.8)' }]}>
         {description}
       </ThemedText>
       {actionLabel && onAction && (
@@ -67,9 +70,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-  },
-  icon: {
-    fontSize: 56,
   },
   title: {
     textAlign: 'center',

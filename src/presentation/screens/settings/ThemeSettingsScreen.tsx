@@ -2,8 +2,9 @@ import React from 'react';
 import { ThemedView, ThemedText } from '@presentation/components/themed';
 import { StyleSheet, ScrollView, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SettingsStackParamList } from '@presentation/navigation/types';
-import { useTheme } from '@infrastructure/theme';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 import { useTranslation } from 'react-i18next';
 import { Theme } from '@domain/types/enums';
 
@@ -19,19 +20,19 @@ interface ThemeOption {
 const themeOptions: ThemeOption[] = [
   {
     mode: Theme.LIGHT,
-    icon: '☀️',
+    icon: 'white-balance-sunny',
     titleKey: 'settings.lightTheme',
     descriptionKey: 'settings.lightThemeDescription',
   },
   {
     mode: Theme.DARK,
-    icon: '🌙',
+    icon: 'moon-waning-crescent',
     titleKey: 'settings.darkTheme',
     descriptionKey: 'settings.darkThemeDescription',
   },
   {
     mode: Theme.SYSTEM,
-    icon: '⚙️',
+    icon: 'cog-outline',
     titleKey: 'settings.systemTheme',
     descriptionKey: 'settings.systemThemeDescription',
   },
@@ -69,9 +70,13 @@ export const ThemeSettingsScreen: React.FC<Props> = () => {
               onPress={() => handleThemeChange(option.mode)}
             >
               <View style={styles.optionLeft}>
-                <ThemedText size="xxl" style={styles.icon}>
-                  {option.icon}
-                </ThemedText>
+                <View style={[styles.iconContainer, { backgroundColor: theme.colors.primary + '20' }]}>
+                  <MaterialCommunityIcons
+                    name={option.icon as any}
+                    size={32}
+                    color={theme.colors.primary}
+                  />
+                </View>
                 <View style={styles.optionText}>
                   <ThemedText size="md" weight="semibold">
                     {t(option.titleKey)}
@@ -82,16 +87,11 @@ export const ThemeSettingsScreen: React.FC<Props> = () => {
                 </View>
               </View>
               {isSelected && (
-                <View
-                  style={[
-                    styles.checkmark,
-                    { backgroundColor: theme.colors.primary },
-                  ]}
-                >
-                  <ThemedText size="md" style={{ color: '#fff' }}>
-                    ✓
-                  </ThemedText>
-                </View>
+                <MaterialCommunityIcons
+                  name="check-circle"
+                  size={24}
+                  color={theme.colors.primary}
+                />
               )}
             </TouchableOpacity>
           );
@@ -125,17 +125,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  icon: {
+  iconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 16,
   },
   optionText: {
     flex: 1,
-  },
-  checkmark: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

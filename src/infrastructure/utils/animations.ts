@@ -2,7 +2,7 @@
  * Animation utilities and constants for consistent animations across the app
  */
 
-import { Easing } from 'react-native-reanimated';
+import { Easing } from 'react-native';
 
 /**
  * Standard animation durations (in milliseconds)

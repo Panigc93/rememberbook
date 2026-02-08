@@ -31,7 +31,7 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
 
   const getButtonStyles = (): any => {
     const baseStyle = {
-      borderRadius: theme.borderRadius.md,
+      borderRadius: theme.borderRadius.lg, // More rounded (20px instead of 12px)
       paddingHorizontal: size === 'sm' ? theme.spacing.md : size === 'lg' ? theme.spacing.xl : theme.spacing.lg,
       paddingVertical: size === 'sm' ? theme.spacing.sm : size === 'lg' ? theme.spacing.md : theme.spacing.md,
       alignItems: 'center' as const,

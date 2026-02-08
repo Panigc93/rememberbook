@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useTheme } from '@infrastructure/theme';
 import { SettingsStackParamList } from './types';
 import { 
   SettingsScreen, 
@@ -13,8 +14,20 @@ import { ExportScreen, ImportScreen } from '../screens/export';
 const Stack = createNativeStackNavigator<SettingsStackParamList>();
 
 export const SettingsNavigator: React.FC = () => {
+  const { theme } = useTheme();
+  
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: theme.colors.background,
+        },
+        headerTintColor: theme.colors.text,
+        headerTitleStyle: {
+          color: theme.colors.text,
+        },
+      }}
+    >
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}

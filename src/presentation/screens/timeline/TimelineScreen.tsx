@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ThemedView, ThemedText, ThemedCard } from '@presentation/components/themed';
 import { StyleSheet, ScrollView, ActivityIndicator, View } from 'react-native';
-import { useTheme } from '@infrastructure/theme';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 import { AnswerRepository } from '@data/repositories/AnswerRepository';
@@ -117,9 +118,12 @@ export const TimelineScreen: React.FC = () => {
     return (
       <ThemedView style={styles.container}>
         <ThemedCard style={styles.emptyCard}>
-          <ThemedText size="xxl" style={styles.emptyIcon}>
-            📅
-          </ThemedText>
+          <MaterialCommunityIcons
+            name={THEME_ICONS.timeline}
+            size={64}
+            color={theme.colors.textTertiary}
+            style={styles.emptyIcon}
+          />
           <ThemedText size="xl" weight="bold" style={styles.emptyTitle}>
             {t('timeline.empty')}
           </ThemedText>

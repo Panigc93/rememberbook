@@ -32,10 +32,10 @@ export const ThemedCard: React.FC<ThemedCardProps> = ({
   const shadowStyle = shadow
     ? {
         shadowColor: theme.colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+        elevation: 5,
       }
     : {};
 
@@ -44,10 +44,9 @@ export const ThemedCard: React.FC<ThemedCardProps> = ({
       style={[
         {
           backgroundColor: theme.colors.card,
-          borderRadius: theme.borderRadius.md,
+          borderRadius: 24, // More rounded
           padding: getPadding(),
-          borderWidth: 1,
-          borderColor: theme.colors.borderLight,
+          borderWidth: 0, // Remove border for cleaner look
         },
         shadowStyle,
         style,

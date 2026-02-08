@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador QR - Cuéntame Tu Historia</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0D0505;
+            color: #FFFFFF;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .qr-card {
+            background: #FF6B35;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-card h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #FFFFFF;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .qr-text {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            word-break: break-all;
+            margin-top: 10px;
+        }
+
+        .instructions {
+            background: #FF6B35;
+            border-radius: 24px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .instructions h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .print-button {
+            display: block;
+            margin: 30px auto;
+            padding: 15px 40px;
+            background: #FFFFFF;
+            color: #0D0505;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .print-button:hover {
+            transform: scale(1.05);
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .print-button {
+                display: none;
+            }
+
+            .qr-card {
+                page-break-inside: avoid;
+                border: 2px solid #FF6B35;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Códigos QR - Cuéntame Tu Historia</h1>
+        <p class="subtitle">Escanea cualquiera de estos códigos para desbloquear la aplicación</p>
+
+        <button class="print-button" onclick="window.print()">🖨️ Imprimir Códigos QR</button>
+
+        <div class="qr-grid" id="qr-container"></div>
+
+        <div class="instructions">
+            <h2>📋 Instrucciones de Uso</h2>
+            <ol>
+                <li><strong>Imprime esta página</strong> o muestra los códigos QR en otra pantalla</li>
+                <li><strong>Abre la app</strong> en tu móvil con Expo Go</li>
+                <li><strong>En el onboarding</strong>, presiona "Escanear código QR"</li>
+                <li><strong>Escanea cualquiera</strong> de los 5 códigos QR</li>
+                <li><strong>¡Listo!</strong> La aplicación se desbloqueará con licencia completa</li>
+            </ol>
+            <p style="margin-top: 20px; font-weight: 600;">
+                ⚠️ Importante: Cada código QR solo puede usarse UNA VEZ. Una vez escaneado, ese código quedará marcado como usado.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Códigos QR válidos
+        const validCodes = [
+            'TELLMYHISTORY-2026-BOOK-001',
+            'TELLMYHISTORY-2026-BOOK-002',
+            'TELLMYHISTORY-2026-BOOK-003',
+            'TELLMYHISTORY-2026-BOOK-004',
+            'TELLMYHISTORY-2026-BOOK-005'
+        ];
+
+        // Generar códigos QR
+        const container = document.getElementById('qr-container');
+        
+        validCodes.forEach((code, index) => {
+            // Crear tarjeta
+            const card = document.createElement('div');
+            card.className = 'qr-card';
+            
+            // Título
+            const title = document.createElement('h3');
+            title.textContent = `Código ${index + 1} de 5`;
+            card.appendChild(title);
+            
+            // Contenedor del QR
+            const qrDiv = document.createElement('div');
+            qrDiv.className = 'qr-code';
+            qrDiv.id = `qr-${index}`;
+            card.appendChild(qrDiv);
+            
+            // Texto del código
+            const text = document.createElement('div');
+            text.className = 'qr-text';
+            text.textContent = code;
+            card.appendChild(text);
+            
+            container.appendChild(card);
+            
+            // Generar QR code
+            new QRCode(qrDiv, {
+                text: code,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    </script>
+</body>
+</html>

@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
-import { ThemedView, ThemedText } from '@presentation/components/themed';
-import { useTheme } from '@infrastructure/theme';
+import { ThemedView, ThemedText, ThemedImagePlaceholder } from '@presentation/components/themed';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 import { ProjectService } from '@domain/services/ProjectService';
 import { Section } from '@domain/types/enums';
 import { useTranslation } from 'react-i18next';
@@ -92,17 +93,17 @@ export const SectionsScreen: React.FC<Props> = ({ route, navigation }) => {
   const getSectionIcon = (section: Section): string => {
     switch (section) {
       case Section.CHILDHOOD:
-        return '👶';
+        return THEME_ICONS.sectionChildhood;
       case Section.ADOLESCENCE:
-        return '🧒';
+        return THEME_ICONS.sectionAdolescence;
       case Section.YOUTH:
-        return '🧑';
+        return THEME_ICONS.sectionYouth;
       case Section.ADULTHOOD:
-        return '👨';
+        return THEME_ICONS.sectionAdulthood;
       case Section.REFLECTION:
-        return '🤔';
+        return THEME_ICONS.sectionReflection;
       default:
-        return '📝';
+        return 'text-box-outline';
     }
   };
 
@@ -122,9 +123,7 @@ export const SectionsScreen: React.FC<Props> = ({ route, navigation }) => {
         style={[styles.sectionCard, { backgroundColor: theme.colors.card }]}
       >
         <View style={styles.sectionHeader}>
-          <View style={styles.iconContainer}>
-            <ThemedText size="xxl">{getSectionIcon(item.section)}</ThemedText>
-          </View>
+          <ThemedImagePlaceholder iconName={getSectionIcon(item.section)} size="md" />
           <View style={styles.sectionInfo}>
             <ThemedText size="lg" weight="bold">
               {t(`sections.${item.section}`)}

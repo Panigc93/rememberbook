@@ -1,13 +1,6 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withSpring, 
-  withTiming,
-  Easing 
-} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { ThemedCard } from '@presentation/components/themed/ThemedCard';
 import { useTheme } from '@infrastructure/theme/ThemeProvider';
@@ -36,38 +29,45 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   const { theme } = useTheme();
   
   // Animations
-  const scale = useSharedValue(0.95);
-  const progressWidth = useSharedValue(0);
+  const scale = useRef(new Animated.Value(0.95)).current;
+  const progressWidth = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     // Entry animation
-    scale.value = withSpring(1, {
-      damping: 15,
-      stiffness: 150,
-    });
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      tension: 40,
+      friction: 7,
+    }).start();
     
     // Progress bar animation
-    progressWidth.value = withTiming(progress, {
+    Animated.timing(progressWidth, {
+      toValue: progress,
       duration: 800,
-      easing: Easing.out(Easing.cubic),
-    });
+      useNativeDriver: false,
+    }).start();
   }, []);
 
   useEffect(() => {
     // Update progress animation when it changes
-    progressWidth.value = withTiming(progress, {
+    Animated.timing(progressWidth, {
+      toValue: progress,
       duration: 500,
-      easing: Easing.out(Easing.cubic),
-    });
+      useNativeDriver: false,
+    }).start();
   }, [progress]);
 
-  const animatedCardStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const animatedCardStyle = {
+    transform: [{ scale }],
+  };
 
-  const animatedProgressStyle = useAnimatedStyle(() => ({
-    width: `${progressWidth.value}%`,
-  }));
+  const animatedProgressStyle = {
+    width: progressWidth.interpolate({
+      inputRange: [0, 100],
+      outputRange: ['0%', '100%'],
+    }),
+  };
 
   const handlePress = async () => {
     if (Platform.OS === 'ios' || Platform.OS === 'android') {

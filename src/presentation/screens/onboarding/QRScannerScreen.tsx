@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { ThemedView, ThemedText, ThemedButton } from '@presentation/components/themed';
 import { StyleSheet, Alert, Linking, Platform } from 'react-native';
-// import { BarCodeScanner } from 'expo-barcode-scanner';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LicenseService } from '@infrastructure/services/LicenseService';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
+
+// Intentar importar BarCodeScanner, puede fallar en Bridgeless mode
+let BarCodeScanner: any = null;
+try {
+  BarCodeScanner = require('expo-barcode-scanner').BarCodeScanner;
+} catch (error) {
+  console.warn('BarCodeScanner no disponible:', error);
+}
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,12 +25,21 @@ export const QRScannerScreen: React.FC = () => {
   const licenseService = new LicenseService();
 
   useEffect(() => {
-    // BarCodeScanner temporalmente deshabilitado para Expo Go SDK 54
-    setHasPermission(false);
-    // (async () => {
-    //   const { status } = await BarCodeScanner.requestPermissionsAsync();
-    //   setHasPermission(status === 'granted');
-    // })();
+    (async () => {
+      if (!BarCodeScanner) {
+        console.warn('BarCodeScanner no disponible (Bridgeless mode o web)');
+        setHasPermission(false);
+        return;
+      }
+      
+      try {
+        const { status } = await BarCodeScanner.requestPermissionsAsync();
+        setHasPermission(status === 'granted');
+      } catch (error) {
+        console.error('Error solicitando permisos:', error);
+        setHasPermission(false);
+      }
+    })();
   }, []);
 
   const handleBarCodeScanned = async ({ data }: { data: string }) => {
@@ -80,6 +97,11 @@ export const QRScannerScreen: React.FC = () => {
     }
   };
 
+  const handleTestQRCode = async () => {
+    // Simular escaneo de QR válido para pruebas
+    await handleBarCodeScanned({ data: 'TELLMYHISTORY-2026-BOOK-001' });
+  };
+
   if (hasPermission === null) {
     return (
       <ThemedView style={styles.container}>
@@ -125,35 +147,45 @@ export const QRScannerScreen: React.FC = () => {
       </ThemedView>
 
       <ThemedView style={styles.scannerContainer}>
-        {/* BarCodeScanner temporalmente deshabilitado */}
-        <ThemedView style={styles.placeholderScanner}>
-          <ThemedText size="lg" weight="bold">
-            📷
-          </ThemedText>
-          <ThemedText variant="secondary" style={styles.placeholderText}>
-            Cámara QR no disponible en Expo Go SDK 54
-          </ThemedText>
-          <ThemedText variant="secondary" style={styles.placeholderText}>
-            Usa el botón de abajo para iniciar prueba
-          </ThemedText>
-        </ThemedView>
-        {/* <BarCodeScanner
-          onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
-          style={StyleSheet.absoluteFillObject}
-        />
-        {scanned && (
-          <ThemedView style={styles.overlay}>
-            <ThemedText size="lg" weight="bold" style={{ color: 'white' }}>
-              Procesando...
+        {BarCodeScanner && hasPermission ? (
+          <>
+            <BarCodeScanner
+              onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
+              style={StyleSheet.absoluteFillObject}
+            />
+            {scanned && (
+              <ThemedView style={styles.overlay}>
+                <MaterialCommunityIcons name="loading" size={48} color="white" />
+                <ThemedText size="lg" weight="bold" style={{ color: 'white', marginTop: 16 }}>
+                  Procesando...
+                </ThemedText>
+              </ThemedView>
+            )}
+          </>
+        ) : (
+          <ThemedView style={styles.placeholderScanner}>
+            <MaterialCommunityIcons name="camera-off" size={64} color="rgba(0,0,0,0.3)" />
+            <ThemedText variant="secondary" style={styles.placeholderText}>
+              Cámara QR no disponible en Expo Go
+            </ThemedText>
+            <ThemedText variant="secondary" style={styles.placeholderText}>
+              Requiere build nativo. Usa el botón de abajo para trial.
             </ThemedText>
           </ThemedView>
-        )} */}
+        )}
       </ThemedView>
 
       <ThemedView style={styles.footer}>
         <ThemedButton
-          title="Escanear más tarde (iniciar prueba)"
-          variant="ghost"
+          title="🧪 Probar con código de prueba"
+          onPress={handleTestQRCode}
+          loading={isProcessing}
+          disabled={isProcessing}
+          style={styles.button}
+        />
+        <ThemedButton
+          title="Iniciar prueba gratuita (7 días)"
+          variant="outline"
           onPress={handleStartTrial}
           loading={isProcessing}
           disabled={isProcessing}
@@ -166,23 +198,25 @@ export const QRScannerScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
     padding: 24,
     paddingTop: 60,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 32,
   },
   title: {
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   subtitle: {
     textAlign: 'center',
   },
   scannerContainer: {
     flex: 1,
-    margin: 24,
     borderRadius: 16,
     overflow: 'hidden',
+    marginBottom: 24,
   },
   placeholderScanner: {
     flex: 1,
@@ -190,6 +224,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f0f0f0',
     gap: 16,
+    padding: 24,
   },
   placeholderText: {
     textAlign: 'center',
@@ -202,14 +237,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footer: {
-    padding: 24,
-    paddingBottom: 48,
+    gap: 12,
   },
   text: {
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 32,
+    paddingHorizontal: 8,
   },
   button: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
 });

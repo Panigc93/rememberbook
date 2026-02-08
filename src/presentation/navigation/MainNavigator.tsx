@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MainTabParamList } from './types';
 import { ProjectsNavigator } from './ProjectsNavigator';
 import { TimelineNavigator } from './TimelineNavigator';
@@ -18,8 +19,16 @@ export const MainNavigator: React.FC = () => {
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.border,
+          backgroundColor: theme.colors.background,
+          borderTopWidth: 0,
+          height: 80,
+          paddingBottom: 15,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 13,
+          fontWeight: '600',
+          marginTop: 4,
         },
       }}
     >
@@ -28,7 +37,9 @@ export const MainNavigator: React.FC = () => {
         component={ProjectsNavigator}
         options={{
           title: 'Proyectos',
-          tabBarIcon: () => null, // Icons will be added later
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="folder-outline" size={28} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -36,7 +47,9 @@ export const MainNavigator: React.FC = () => {
         component={TimelineNavigator}
         options={{
           title: 'Timeline',
-          tabBarIcon: () => null,
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="timeline-clock-outline" size={28} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -44,7 +57,9 @@ export const MainNavigator: React.FC = () => {
         component={SettingsNavigator}
         options={{
           title: 'Ajustes',
-          tabBarIcon: () => null,
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="cog-outline" size={28} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>

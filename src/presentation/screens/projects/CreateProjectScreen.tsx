@@ -1,25 +1,26 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ThemedView } from '@presentation/components/themed/ThemedView';
 import { ThemedText } from '@presentation/components/themed/ThemedText';
 import { ThemedButton } from '@presentation/components/themed/ThemedButton';
 import { ThemedCard } from '@presentation/components/themed/ThemedCard';
+import { ThemedImagePlaceholder } from '@presentation/components/themed/ThemedImagePlaceholder';
 import { ProjectsStackParamList } from '@presentation/navigation/types';
 import { ProjectService } from '@domain/services/ProjectService';
 import { ProjectType } from '@domain/types/enums';
-import { useTheme } from '@infrastructure/theme/ThemeProvider';
+import { useTheme, THEME_ICONS } from '@infrastructure/theme';
 
 type Props = NativeStackScreenProps<ProjectsStackParamList, 'CreateProject'>;
 
 const PROJECT_TYPES = [
-  { value: ProjectType.MOTHER, label: { es: 'Madre', en: 'Mother' }, icon: 'woman' as const },
-  { value: ProjectType.FATHER, label: { es: 'Padre', en: 'Father' }, icon: 'man' as const },
-  { value: ProjectType.GRANDFATHER, label: { es: 'Abuelo', en: 'Grandfather' }, icon: 'people' as const },
-  { value: ProjectType.GRANDMOTHER, label: { es: 'Abuela', en: 'Grandmother' }, icon: 'people' as const },
-  { value: ProjectType.SELF, label: { es: 'Yo mismo', en: 'Myself' }, icon: 'person' as const },
-  { value: ProjectType.OTHER, label: { es: 'Otro', en: 'Other' }, icon: 'book' as const },
+  { value: ProjectType.MOTHER, label: { es: 'Madre', en: 'Mother' }, icon: THEME_ICONS.projectTypeMother },
+  { value: ProjectType.FATHER, label: { es: 'Padre', en: 'Father' }, icon: THEME_ICONS.projectTypeFather },
+  { value: ProjectType.GRANDFATHER, label: { es: 'Abuelo', en: 'Grandfather' }, icon: THEME_ICONS.projectTypeGrandfather },
+  { value: ProjectType.GRANDMOTHER, label: { es: 'Abuela', en: 'Grandmother' }, icon: THEME_ICONS.projectTypeGrandmother },
+  { value: ProjectType.SELF, label: { es: 'Yo mismo', en: 'Myself' }, icon: THEME_ICONS.projectTypeMyself },
+  { value: ProjectType.OTHER, label: { es: 'Otro', en: 'Other' }, icon: THEME_ICONS.projectTypeOther },
 ];
 
 const LANGUAGES = [
@@ -137,11 +138,7 @@ export const CreateProjectScreen: React.FC<Props> = ({ navigation }) => {
                 onPress={() => setProjectType(type.value)}
                 activeOpacity={0.7}
               >
-                <Ionicons
-                  name={type.icon}
-                  size={32}
-                  color={projectType === type.value ? theme.colors.primary : theme.colors.textSecondary}
-                />
+                <ThemedImagePlaceholder iconName={type.icon} size="md" />
                 <ThemedText
                   style={[
                     styles.typeLabel,
